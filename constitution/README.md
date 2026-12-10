@@ -145,3 +145,5 @@ Register title C2004Q00685 · <https://www.legislation.gov.au/C2004Q00685/latest
 | s 126 | [s-126.md](s-126.md) | 0 |  |
 | s 128 | [s-128.md](s-128.md) | 1 | 1977-07-29 |
 | Sch | [sch.md](sch.md) | 0 |  |
+
+- `notes.json`: the Register's endnotes for the latest compilation (legislation history and amendment history, as printed) and the repealed provisions; made by `tools/constitution/notes.py`.
