@@ -203,7 +203,7 @@ These choices were made when the tools were written, after looking at the data. 
 
 ## What an AI model did
 
-This repository was built in **Claude Code**, Anthropic's coding tool, by the model Claude Opus 5.5 (model id `claude-opus-5-5`), working from a brief by
+This repository was built by an AI model, working from a brief by
 the user at Lexifina: first a "git for law" repository with two Australian titles, then its expansion to every
 Commonwealth Act on the register, to the same standard as Lexifina's other corpora.
 
