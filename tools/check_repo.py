@@ -100,8 +100,13 @@ def tool(repo: str, *args: str) -> subprocess.CompletedProcess:
 
 def files_at(repo: str, commit: str, slug: str) -> dict[str, str]:
     """The Act's files at a commit, read with one ls-tree and one cat-file --batch (not one git show per file)."""
-    out = subprocess.run(['git', 'ls-tree', '-r', commit, f'{slug}/'], cwd=repo, capture_output=True,
-                         text=True, encoding='utf-8').stdout.split('\n')
+    # the folder now (acts/<year>/<name>), or its top-level name in a commit before the 2026-12-17 layout move
+    for path in dict.fromkeys((build.FOLDERS.get(slug, slug), slug)):
+        out = subprocess.run(['git', 'ls-tree', '-r', commit, f'{path}/'], cwd=repo, capture_output=True,
+                             text=True, encoding='utf-8').stdout.split('\n')
+        if any(out):
+            slug = path
+            break
     blobs = []
     for line in out:
         if not line:

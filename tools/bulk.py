@@ -228,7 +228,7 @@ def plan(results: list[dict], today: str) -> list[dict]:
 
 def piece_ops(p: dict) -> list[tuple]:
     b = p['b']
-    slug = b['act']['slug']
+    slug = B.folder_of(b['act'])  # acts/<year>/<name> since 2026-12-17
     if p['kind'] == 'start':
         return [('M', f'{slug}/{B.file_name(k)}', b['start_units'][k]['mark']) for k in b['start_order']]
     if p['kind'] == 'repeal':

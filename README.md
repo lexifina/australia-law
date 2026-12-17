@@ -19,8 +19,8 @@ the authorised website for Commonwealth law, read through its public API.
 | Australian Privacy Principle 11 on 1 July 2020 | `python tools/aulaw.py 2020-07-01 privacy-act "sch1 cl11"` |
 | Section 51 of the Constitution on 1 January 1950 | `python tools/aulaw.py 1950-01-01 constitution 51` |
 | Section 128 of the Constitution before and after the 1977 referendum | `git diff act/1977-84~1 act/1977-84 -- constitution/s-128.md` |
-| Which Act wrote each line of section 13 of the Privacy Act? | `git blame privacy-act/s-013.md` |
-| Every change to section 13, with the Act and the day | `git log --follow privacy-act/s-013.md` |
+| Which Act wrote each line of section 13 of the Privacy Act? | `git blame acts/1988/privacy-act/s-013.md` |
+| Every change to section 13, with the Act and the day | `git log --follow acts/1988/privacy-act/s-013.md` |
 | Everything one Act changed | `git show --stat act/2012-197` |
 | What changed between two compilations | `git diff --stat privacy-act/2022-07-01 privacy-act/2022-11-14` |
 | The commit that holds a day's text, and why it was made | `python tools/aulaw.py 2015-06-01 privacy-act --commit` |
@@ -28,7 +28,7 @@ the authorised website for Commonwealth law, read through its public API.
 | Changes two Acts could have made (credited to neither) | `git log --grep="Kind: two or more Acts"` |
 | Changes a compilation printed before the Act took effect | `git log --grep="Kind: printed before"` |
 | Changes no Act explains | `git log --grep="Kind: no Act named"` |
-| Acts of 2024 that changed the Privacy Act | `git log --format="%an %s" --author=", 2024)" -- privacy-act` |
+| Acts of 2024 that changed the Privacy Act | `git log --format="%an %s" --author=", 2024)" -- acts/1988/privacy-act privacy-act` |
 | Section 5 of the Crimes Act 1914 on 1 January 2000 | `python tools/aulaw.py 2000-01-01 crimes-act-1914 5` |
 | Every title, its folder, compilations and status | [`data/titles.csv`](data/titles.csv) |
 | When an Act was repealed, and by what | `git log --grep="^Status: Repealed" --format="%ad %s" --date=short` |
@@ -41,7 +41,7 @@ saving time. That day comes from the register's version list, which records each
 changed it; the assent date is in an `Assented:` trailer. Many Acts commence in stages: the Privacy Amendment (Public
 Health Contact Information) Act 2020 added Part VIIIA on 16 May 2020 and took it out at its sunset on 14 November 2022,
 which are two commits and two tags. Every commit carries an `In-force: YYYY-MM-DD` trailer. To ask what the law was on a
-day with plain git, use the end of that day: `git rev-list -1 --before="2014-03-12T23:59:59+11:00" main -- privacy-act`
+day with plain git, use the end of that day: `git rev-list -1 --before="2014-03-12T23:59:59+11:00" main -- acts/1988/privacy-act privacy-act`
 (a bare date is read at the time of day you run it). `tools/aulaw.py` does this by the trailer.
 
 Git cannot record a date before 1970: the Constitution's commits before then are dated 1 January 1970, one second apart,
@@ -89,10 +89,11 @@ in [`REPRODUCE.md`](REPRODUCE.md).
 
 ## Files
 
-Each title is a folder named after its name (`crimes-act-1914/`); the first two titles keep their earlier folders
-(`constitution/`, `privacy-act/`). [`data/titles.csv`](data/titles.csv) maps folders to register IDs. Each
+Each title is a folder named after its name, in `acts/<year of its citation>/` (`acts/1914/crimes-act-1914/`; until
+2026-12-17 every folder was at the top, see [`STRUCTURE.md`](STRUCTURE.md)); the first two titles keep their earlier
+folder names (`constitution/`, which stays at the top, and `acts/1988/privacy-act/`). [`data/titles.csv`](data/titles.csv) maps folders to register IDs. Each
 section is one file named after its number:
-`privacy-act/s-006.md` is section 6, `s-006A.md` section 6A. The Constitution Act's covering clauses are `cc-1.md` to
+`acts/1988/privacy-act/s-006.md` is section 6, `s-006A.md` section 6A. The Constitution Act's covering clauses are `cc-1.md` to
 `cc-9.md`, the sections of the Constitution `s-001.md` to `s-128.md`, and its Schedule (the oath) `sch.md`. A schedule's
 heading is `sch-1.md` and its clauses `sch-1/cl-01.md` (Schedule 1 of the Privacy Act holds the Australian Privacy
 Principles; Schedule 2, since 2025, the statutory tort for serious invasions of privacy). `intro.md` is the long title

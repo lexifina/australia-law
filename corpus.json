@@ -1262,7 +1262,7 @@
   },
   "tool": "tools/aulaw.py",
   "citation": {
-    "file": "([a-z0-9-]+)/s-0*([0-9]+[A-Z]*)\\.md",
+    "file": "(?:acts/[0-9]{4}/)?([a-z0-9-]+)/s-0*([0-9]+[A-Z]*)\\.md",
     "cites": "(section|s\\.?) ?{n}([^0-9A-Za-z]|$)"
   }
 }

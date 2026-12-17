@@ -67,14 +67,14 @@ class Smoke:
 
     # 1
     def blame(self):
-        out = self.git('blame', '--line-porcelain', 'main', '--', 'privacy-act/s-013.md')
+        out = self.git('blame', '--line-porcelain', 'main', '--', 'acts/1988/privacy-act/s-013.md')
         authors = {l[7:] for l in out.splitlines() if l.startswith('author ')}
         assert authors, 'no blame output'
         assert all(ok_author(a) for a in authors), f'unexpected authors {authors}'
         laws = [a for a in authors if LAW.match(a)]
         assert any('No. 197, 2012' in a for a in laws), f'No. 197, 2012 not among the authors {authors}'
         assert len(laws) >= 2, f'only {authors}'
-        return f'privacy-act/s-013.md lines by {len(authors)} authors, {len(laws)} Acts'
+        return f'acts/1988/privacy-act/s-013.md lines by {len(authors)} authors, {len(laws)} Acts'
 
     # 2
     def on_date(self):
@@ -99,7 +99,7 @@ class Smoke:
     # 3
     def follow(self):
         checked = []
-        for path in ('privacy-act/s-006.md', 'privacy-act/s-013.md', 'constitution/s-051.md'):
+        for path in ('acts/1988/privacy-act/s-006.md', 'acts/1988/privacy-act/s-013.md', 'constitution/s-051.md'):
             out = self.git('log', '--follow', '--format=%an%x09%(trailers:key=In-force,valueonly,separator=)', 'main', '--', path)
             rows = [l.split('\t') for l in out.splitlines() if l]
             rows = [r for r in rows if r[0] != 'Lexifina']

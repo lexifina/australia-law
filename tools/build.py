@@ -37,6 +37,23 @@ from pathlib import Path
 from lxml import etree
 
 HERE = Path(__file__).resolve().parent
+# Each Act folder's name before 2026-12-17 (all at the top) and its path now, acts/<year>/<name> (data/folders.json,
+# STRUCTURE.md). folder_of() places an Act the map does not hold by the year of its citation.
+try:
+    FOLDERS = json.loads((HERE.parent / 'data' / 'folders.json').read_text(encoding='utf-8'))
+except (OSError, ValueError):
+    FOLDERS = {}
+
+
+def folder_of(act: dict) -> str:
+    """An Act's folder: acts/<year of its citation>/<name> (the Constitution stays at constitution/)."""
+    slug = act['slug']
+    if slug == 'constitution':
+        return slug
+    if slug in FOLDERS:
+        return FOLDERS[slug]
+    m = re.search(r'(\d{4})\s*$', act.get('citation') or '')
+    return f'acts/{m.group(1)}/{slug}' if m else f'acts/{slug}'
 ROOT = HERE.parents[1]
 CACHE = HERE / '.cache'
 API = 'https://api.prod.legislation.gov.au/v1'
@@ -868,6 +885,7 @@ def tag_of(a: tuple) -> str:
 
 
 def write_unit(repo: Path, slug: str, key: str, unit: dict | None):
+    slug = folder_of({'slug': slug})
     path = repo / slug / file_name(key)
     if unit is None:
         path.unlink(missing_ok=True)
@@ -1163,7 +1181,7 @@ def write_repo(repo: Path, built: list[dict], docs: Path, today: str) -> tuple[l
         out.write(b'committer ' + ident(COMMITTER, when) + b'\n')
         data(('\n'.join(msg).rstrip('\n') + '\n\n' + '\n'.join(trailers) + '\n').encode('utf-8'))
         for k, u in files:
-            path = f'{slug}/{file_name(k)}'.encode('utf-8')
+            path = f'{folder_of(b["act"])}/{file_name(k)}'.encode('utf-8')
             if u is None:
                 out.write(b'D ' + path + b'\n')
             else:
@@ -1267,7 +1285,7 @@ def write_tables(repo: Path, built: list[dict], today: str):
                '| Provision | File | Changes | Last changed |', '| --- | --- | ---: | --- |']
         for k in last_order:
             out.append(f'| {unit_label(k)} | [{file_name(k)}]({file_name(k)}) | {counts.get(k, 0)} | {lastday.get(k, "")} |')
-        (repo / b['act']['slug'] / 'README.md').write_text('\n'.join(out) + '\n', encoding='utf-8', newline='\n')
+        (repo / folder_of(b['act']) / 'README.md').write_text('\n'.join(out) + '\n', encoding='utf-8', newline='\n')
 
 
 # ---------------------------------------------------------------- main

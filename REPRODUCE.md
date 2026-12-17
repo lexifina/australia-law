@@ -121,8 +121,9 @@ file and of the parser's code.
 
 Everything below is done by the tools, deterministically.
 
-- **Text.** Each title is a folder named after its name (`income-tax-assessment-act-1997/`); the first two titles of
-  this record keep their folders (`constitution/`, `privacy-act/`). Each section is one file named after its number:
+- **Text.** Each title is a folder named after its name, in `acts/<year of its citation>/`
+  (`acts/1997/income-tax-assessment-act-1997/`; at the top until 2026-12-17); the first two titles of this record keep
+  their folder names (`constitution/`, which stays at the top, and `acts/1988/privacy-act/`). Each section is one file named after its number:
   `s 6` is `s-006.md`, `s 6A` is `s-006A.md`; the Constitution Act's covering clauses are `cc-1.md` to `cc-9.md`; a
   schedule's heading and opening words are `sch-1.md` and its clauses `sch-1/cl-01.md`; `intro.md` holds the long
   title and the preamble. The headings of the chapters, parts and divisions that open before a section are `##` lines

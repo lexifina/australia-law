@@ -15,6 +15,7 @@ commit on or before it (commits before 1970 are dated 1 January 1970 by git; the
 Constitution's record starts on 1900-01-01 (the register's date for it), the Privacy Act's on 1997-06-18 (its first
 registered compilation). Standard library only.
 """
+import json
 import re
 import subprocess
 import sys
@@ -22,6 +23,27 @@ import sys
 
 def git(*args: str) -> str:
     return subprocess.run(['git', *args], capture_output=True, text=True, encoding='utf-8', check=True).stdout
+
+
+def moved() -> dict[str, str]:
+    """data/folders.json on main: each Act folder's name before 2026-12-17 (when every folder was at the top) and its
+    path now, acts/<year>/<name> (see STRUCTURE.md). Empty before the move."""
+    try:
+        return json.loads(git('show', 'main:data/folders.json'))
+    except (subprocess.CalledProcessError, ValueError):
+        return {}
+
+
+def is_move(kind: str, subject: str) -> bool:
+    """The 2026-12-17 layout move (Kind: documentation, subject `Layout: ...`) renames files and changes no text: it is
+    no version of any Act."""
+    return kind.strip() == 'documentation' and subject.startswith('Layout: ')
+
+
+def at(commit: str, slug: str) -> str:
+    """The Act's folder as `commit` names it: its path now, or its top-level name in a commit before the move."""
+    path = moved().get(slug, slug)
+    return path if path == slug or git('ls-tree', '--name-only', commit, '--', path).strip() else slug
 
 
 def _n(s: str) -> tuple:
@@ -66,10 +88,12 @@ def file_for(key: str) -> str:
 
 
 def commit_on(day: str, slug: str) -> str:
-    out = git('log', '--format=%H%x09%(trailers:key=In-force,valueonly,separator=)', 'main', '--', slug)
+    # the folder now and its top-level name before the 2026-12-17 move; the move itself is no version
+    out = git('log', '--format=%H%x09%(trailers:key=In-force,valueonly,separator=)%x09'
+              '%(trailers:key=Kind,valueonly,separator=)%x09%s', 'main', '--', *dict.fromkeys((moved().get(slug, slug), slug)))
     for line in out.splitlines():
-        h, _, d = line.partition('\t')
-        if d.strip() and d.strip() <= day:
+        h, d, k, s = (line.split('\t', 3) + ['', '', ''])[:4]
+        if d.strip() and d.strip() <= day and not is_move(k, s):
             return h
     return ''
 
@@ -88,6 +112,7 @@ def main():
     if '--commit' in sys.argv:
         sys.stdout.write(git('show', '-s', '--format=%H%n%an%n%B', commit))
         return
+    slug = at(commit, slug)
     if len(args) > 2:
         name = file_for(' '.join(args[2:]))
         try:
@@ -101,7 +126,7 @@ def main():
             info, f = line.split('\t', 1)
             if f.endswith('.md') and f != f'{slug}/README.md':
                 blobs[f] = info.split()[2]
-    names = sorted(blobs, key=order)
+    names = sorted(blobs, key=lambda f: order('_/' + f[len(slug) + 1:]))
     data = subprocess.run(['git', 'cat-file', '--batch'], input=''.join(f'{blobs[f]}\n' for f in names).encode(),
                           capture_output=True, check=True).stdout
     pos = 0
