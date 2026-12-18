@@ -13,7 +13,8 @@ No. 119, 1988, register title C2004A03712, is `acts/1988/privacy-act/`).
 - `constitution/`: the Commonwealth of Australia Constitution Act, with the covering clauses and the Constitution.
 - `foreign/`: Imperial Acts that Australian law names, as reference texts.
 - `data/`: tables the tools read and write (`titles.csv`, `labelled.csv`, `left-out.csv`, `versions/`, and `folders.json`,
-  which maps each Act folder's name before 2026-12-17 to its path now).
+  which maps each Act folder's name before 2026-12-17 to its path now; `paths.json` holds the same map, with the
+  rules for a new Act's folder, in the form the shared publisher reads).
 - `tools/`: the build, check and reading scripts (`aulaw.py` reads an Act on a given day).
 - `vulnerabilities/` and `visualisations/`: each holds only a `README.md`.
 
